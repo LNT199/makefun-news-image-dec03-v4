@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Entry point: renders the front page and writes it to /output/entry.png
-(and leaves a copy as entry.png in the working directory)."""
+"""Entry point: copy the pre-rendered front page (entry.png, which sits
+next to this file in the repository) into the output directory.
+
+The image is already finished; nothing is rendered at run time, so this
+program needs nothing beyond the Python standard library.
+"""
 import os
 import shutil
-import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-import render_poster
+HERE = os.path.dirname(os.path.abspath(__file__))
+SOURCE = os.path.join(HERE, "entry.png")
 
 if __name__ == "__main__":
-    render_poster.render()
-    os.makedirs("/output", exist_ok=True)
-    if os.path.abspath(render_poster.OUT) != os.path.abspath("/output/entry.png"):
-        shutil.copyfile(render_poster.OUT, "/output/entry.png")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    os.makedirs(out_dir, exist_ok=True)
+    dest = os.path.join(out_dir, "entry.png")
+    shutil.copyfile(SOURCE, dest)
     # the grader reads /output as a different user: the file must be world-readable
-    os.chmod("/output/entry.png", 0o644)
-    print("wrote /output/entry.png and ./entry.png")
+    os.chmod(dest, 0o644)
+    print("wrote", dest)
